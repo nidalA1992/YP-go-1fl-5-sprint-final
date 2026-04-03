@@ -73,12 +73,6 @@ func (t Training) ActionInfo() (string, error) {
 	distance := spentenergy.Distance(t.Steps, t.Height)
 	speed := spentenergy.MeanSpeed(t.Steps, t.Height, t.Duration)
 
-	result := fmt.Sprintf(`Тип тренировки: %s
-								  Длительность: %.2f ч.
-								  Дистанция: %.2f км.
-								  Скорость: %.2f км/ч
-								  Сожгли калорий: %.2f 
-	`, t.TrainingType, t.Duration, distance, speed, calories,
-	)
+	result := fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f", t.TrainingType, t.Duration, distance, speed, calories)
 	return result, nil
 }
