@@ -11,6 +11,8 @@ import (
 	"github.com/Yandex-Practicum/tracker/internal/spentenergy"
 )
 
+var ErrParse = errors.New("daysteps parse error")
+var ErrActionInfo = errors.New("daysteps action info error")
 var ErrInvalidData = errors.New("invalid data")
 var ErrZeroOrNegativeValue = errors.New("zero or negative value")
 
@@ -23,23 +25,23 @@ type DaySteps struct {
 func (ds *DaySteps) Parse(datastring string) (err error) {
 	data := strings.Split(datastring, ",")
 	if len(data) != 2 {
-		return fmt.Errorf("parse error: datastring: %s: %w", datastring, ErrInvalidData)
+		return fmt.Errorf("%w: %w: datastring: %s", ErrParse, ErrInvalidData, datastring)
 	}
 
 	steps, err := strconv.Atoi(data[0])
 	if err != nil {
-		return fmt.Errorf("parse error: %w", err)
+		return fmt.Errorf("%w: %w", ErrParse, err)
 	}
 	if steps <= 0 {
-		return fmt.Errorf("parse steps error: %w", ErrZeroOrNegativeValue)
+		return fmt.Errorf("%w: %w: steps: %d", ErrParse, ErrZeroOrNegativeValue, steps)
 	}
 
 	duration, err := time.ParseDuration(data[1])
 	if err != nil {
-		return fmt.Errorf("parse error: %w", err)
+		return fmt.Errorf("%w: %w", ErrParse, err)
 	}
 	if duration <= 0 {
-		return fmt.Errorf("parse duration error: %w", ErrZeroOrNegativeValue)
+		return fmt.Errorf("%w: %w: duration", ErrParse, ErrZeroOrNegativeValue)
 	}
 
 	ds.Steps = steps
@@ -51,7 +53,7 @@ func (ds *DaySteps) Parse(datastring string) (err error) {
 func (ds DaySteps) ActionInfo() (string, error) {
 	calories, err := spentenergy.WalkingSpentCalories(ds.Steps, ds.Weight, ds.Height, ds.Duration)
 	if err != nil {
-		return "", fmt.Errorf("action info error: %w", err)
+		return "", fmt.Errorf("%w: %w", ErrActionInfo, err)
 	}
 
 	distance := spentenergy.Distance(ds.Steps, ds.Height)

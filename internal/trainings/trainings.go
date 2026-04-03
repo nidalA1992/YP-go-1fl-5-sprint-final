@@ -12,6 +12,8 @@ import (
 )
 
 var ErrInvalidData = errors.New("invalid data")
+var ErrParse = errors.New("trainings parse error")
+var ErrActionInfo = errors.New("trainings action info error")
 var ErrZeroOrNegativeValue = errors.New("zero or negative value")
 var ErrUnknownTrainingType = errors.New("неизвестный тип тренировки")
 
@@ -25,23 +27,23 @@ type Training struct {
 func (t *Training) Parse(datastring string) (err error) {
 	data := strings.Split(datastring, ",")
 	if len(data) != 3 {
-		return fmt.Errorf("parse error: datastring: %s: %w", datastring, ErrInvalidData)
+		return fmt.Errorf("%w: %w: datastring: %s", ErrParse, ErrInvalidData, datastring)
 	}
 
 	steps, err := strconv.Atoi(data[0])
 	if err != nil {
-		return fmt.Errorf("parse error: %w", err)
+		return fmt.Errorf("%w: %w", ErrParse, err)
 	}
 	if steps <= 0 {
-		return fmt.Errorf("parse steps error: %w", ErrZeroOrNegativeValue)
+		return fmt.Errorf("%w: %w: steps: %d", ErrParse, ErrZeroOrNegativeValue, steps)
 	}
 
 	duration, err := time.ParseDuration(data[1])
 	if err != nil {
-		return fmt.Errorf("parse error: %w", err)
+		return fmt.Errorf("%w: %w", ErrParse, err)
 	}
 	if duration <= 0 {
-		return fmt.Errorf("parse duration error: %w", ErrZeroOrNegativeValue)
+		return fmt.Errorf("%w: %w: duration", ErrParse, ErrZeroOrNegativeValue)
 	}
 
 	t.Steps = steps
@@ -57,17 +59,17 @@ func (t Training) ActionInfo() (string, error) {
 	case "Бег":
 		c, err := spentenergy.RunningSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
 		if err != nil {
-			return "", fmt.Errorf("action info error: %w", err)
+			return "", fmt.Errorf("%w: %w", ErrActionInfo, err)
 		}
 		calories = c
 	case "Ходьба":
 		c, err := spentenergy.WalkingSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
 		if err != nil {
-			return "", fmt.Errorf("action info error: %w", err)
+			return "", fmt.Errorf("%w: %w", ErrActionInfo, err)
 		}
 		calories = c
 	default:
-		return "", fmt.Errorf("action info error: %w", ErrUnknownTrainingType)
+		return "", fmt.Errorf("%w: %w", ErrActionInfo, ErrUnknownTrainingType)
 	}
 
 	distance := spentenergy.Distance(t.Steps, t.Height)
